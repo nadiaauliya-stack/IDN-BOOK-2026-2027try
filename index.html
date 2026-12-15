@@ -1,253 +1,471 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#05b8c8">
-<title>Ocean Rover Controller</title>
-<style>
-:root{
-  --deep:#063b68;--blue:#087eb5;--cyan:#35d6dc;--aqua:#baf8ee;
-  --coral:#ff8d79;--yellow:#ffe27a;--ink:#073858;--white:#f7ffff;
-  --glass:rgba(255,255,255,.78);--shadow:0 18px 45px rgba(3,62,100,.18)
-}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);
- background:linear-gradient(160deg,#a9f4e8 0%,#7be2e7 32%,#54bce2 68%,#318fc9 100%);overflow-x:hidden}
-body:before,body:after{content:"";position:fixed;pointer-events:none;border-radius:50%;background:rgba(255,255,255,.18);z-index:0}
-body:before{width:380px;height:380px;left:-120px;top:12%}
-body:after{width:500px;height:500px;right:-180px;bottom:-190px}
-.bubble{position:fixed;border:2px solid rgba(255,255,255,.35);border-radius:50%;pointer-events:none;z-index:0}
-.b1{width:18px;height:18px;left:8%;bottom:10%}.b2{width:34px;height:34px;right:12%;top:15%}.b3{width:12px;height:12px;left:78%;bottom:28%}
-.wrap{position:relative;z-index:1;width:min(1000px,94%);margin:0 auto;padding:28px 0 38px}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#fff,#d7fff8);display:grid;place-items:center;font-size:29px;box-shadow:var(--shadow)}
-h1{font-size:clamp(22px,4vw,34px);line-height:1;margin:0;color:#06466d;letter-spacing:-.8px}
-.subtitle{margin:5px 0 0;font-size:13px;color:#176b87;font-weight:700}
-.status{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);padding:10px 14px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 8px 22px rgba(0,70,110,.1)}
-.dot{width:10px;height:10px;background:#f0a43d;border-radius:50%;box-shadow:0 0 0 4px rgba(240,164,61,.16)}
-.dot.on{background:#20b86b;box-shadow:0 0 0 4px rgba(32,184,107,.16)}
-main{display:grid;grid-template-columns:1fr 1.12fr;gap:18px}
-.panel{background:var(--glass);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.8);border-radius:26px;padding:22px;box-shadow:var(--shadow)}
-.panel h2{margin:0 0 5px;font-size:19px;color:#075078}
-.hint{margin:0 0 18px;color:#39758c;font-size:12px;line-height:1.5}
-.connect{width:100%;border:0;border-radius:16px;padding:15px 18px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(100deg,#087dbb,#10bfc7);box-shadow:0 9px 20px rgba(0,143,183,.24);cursor:pointer}
-.connect:disabled{opacity:.55;cursor:not-allowed}
-.disconnect{width:100%;margin-top:9px;border:1px solid #8bcbd1;background:#e8ffff;color:#08718b;border-radius:14px;padding:11px;font-weight:800;cursor:pointer}
-.info{margin-top:14px;background:#e8fbf8;border-radius:14px;padding:12px;font-size:12px;line-height:1.6;color:#23657c}
-.robot{margin-top:15px;border-radius:18px;background:linear-gradient(135deg,#d7fff6,#d9f3ff);padding:14px;display:flex;align-items:center;gap:12px}
-.robot .emoji{font-size:42px}.robot strong{display:block;font-size:13px}.robot span{font-size:11px;color:#4d8193}
-.drive-area{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
-.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:auto}
-.move{aspect-ratio:1;border:0;border-radius:17px;background:linear-gradient(145deg,#fff,#d8f8ff);color:#0877a7;font-size:24px;font-weight:900;box-shadow:0 6px 0 #9bd7df,0 10px 18px rgba(5,90,125,.12);cursor:pointer;touch-action:none;user-select:none}
-.move:active,.move.pressed{transform:translateY(4px);box-shadow:0 2px 0 #9bd7df}
-.move.empty{visibility:hidden}
-.move.stop{background:linear-gradient(145deg,#ffe8a1,#ffc978);color:#80501a;font-size:14px}
-.grip{width:100%;border:0;border-radius:18px;padding:19px 10px;background:linear-gradient(145deg,#ffb6a2,#ff897c);color:#733c38;font-size:16px;font-weight:900;box-shadow:0 7px 0 #e97870;cursor:pointer}
-.grip.secondary{background:linear-gradient(145deg,#d4fff2,#8de9d7);box-shadow:0 7px 0 #62cdbb;color:#12685e}
-.grip:active{transform:translateY(4px);box-shadow:0 3px 0 #e97870}
-.grip-note{text-align:center;font-size:11px;color:#4a7c8c;margin:10px 0 0}
-.speed{margin-top:21px;padding-top:17px;border-top:1px solid rgba(45,140,160,.18)}
-.speed-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}
-#speedValue{color:#087eae;font-variant-numeric:tabular-nums;font-size:18px}
-input[type=range]{width:100%;accent-color:#08aebc;margin:13px 0 3px;cursor:pointer}
-.scale{display:flex;justify-content:space-between;font-size:10px;color:#548294}
-.log{margin-top:14px;background:#effdfa;border-radius:13px;padding:10px 12px;min-height:40px;font-size:11px;color:#39758c;line-height:1.45}
-footer{text-align:center;color:#eaffff;text-shadow:0 1px 3px rgba(0,70,110,.25);font-size:11px;margin-top:18px}
-@media(max-width:720px){main{grid-template-columns:1fr}.drive-area{grid-template-columns:1fr 1fr}.panel{padding:18px}.wrap{padding-top:18px}}
-@media(max-width:420px){header{align-items:flex-start;flex-direction:column}.status{align-self:flex-start}.drive-area{grid-template-columns:1fr}.dpad{width:100%}.grip-wrap{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grip-note{grid-column:1/-1}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDN Book Akhwat 26/27 — Tracker &amp; Ringkasan Google Sheets</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/styles.css" />
 </head>
 <body>
-<div class="bubble b1"></div><div class="bubble b2"></div><div class="bubble b3"></div>
-<div class="wrap">
-<header>
- <div class="brand"><div class="logo">🐠</div><div><h1>Ocean Rover</h1><p class="subtitle">Underwater Robot Control Station</p></div></div>
- <div class="status"><span id="dot" class="dot"></span><span id="statusText">Belum terhubung</span></div>
-</header>
-<main>
-<section class="panel">
- <h2>🔗 Hubungkan Robot</h2>
- <p class="hint">Nyalakan Micro:bit, lalu tekan tombol di bawah. Pilih perangkat Micro:bit dari daftar Bluetooth.</p>
- <button class="connect" id="connectBtn">CONNECT TO MICRO:BIT</button>
- <button class="disconnect" id="disconnectBtn" disabled>Putuskan koneksi</button>
- <div class="info">
-  <b>Tips koneksi</b><br>
-  • Gunakan Chrome atau Edge melalui HTTPS atau localhost.<br>
-  • Pastikan Bluetooth komputer aktif dan Micro:bit menyala.<br>
-  • Firmware harus menjalankan Bluetooth UART Service.
- </div>
- <div class="robot"><div class="emoji">🤿</div><div><strong>Ready to explore?</strong><span id="deviceName">Robot belum tersambung</span></div></div>
-</section>
-<section class="panel">
- <h2>🕹️ Kendali Robot</h2>
- <p class="hint">Tekan dan tahan tombol arah untuk bergerak. Tombol STOP menghentikan motor.</p>
- <div class="drive-area">
-  <div class="dpad">
-   <button class="move empty" aria-hidden="true" tabindex="-1"></button>
-   <button class="move" data-command="up" aria-label="Maju">▲</button>
-   <button class="move empty" aria-hidden="true" tabindex="-1"></button>
-   <button class="move" data-command="left" aria-label="Kiri">◀</button>
-   <button class="move stop" data-command="stop">STOP</button>
-   <button class="move" data-command="right" aria-label="Kanan">▶</button>
-   <button class="move empty" aria-hidden="true" tabindex="-1"></button>
-   <button class="move" data-command="down" aria-label="Mundur">▼</button>
-   <button class="move empty" aria-hidden="true" tabindex="-1"></button>
-  </div>
-  <div class="grip-wrap">
-   <button class="grip" data-command="capit">🦀<br>CAPIT</button>
-   <button class="grip secondary" data-command="lepas">🫧<br>LEPAS</button>
-   <p class="grip-note">Kontrol penjepit / servo</p>
-  </div>
- </div>
- <div class="speed">
-  <div class="speed-head"><label for="speed">⚡ Kecepatan motor</label><span id="speedValue">700</span></div>
-  <input id="speed" type="range" min="300" max="1023" value="700" step="25">
-  <div class="scale"><span>Pelan · 300</span><span>1023 · Cepat</span></div>
- </div>
- <div class="log" id="log" role="status" aria-live="polite">Status: hubungkan Micro:bit untuk mulai mengendalikan robot.</div>
-</section>
-</main>
-<footer>🌊 OCEAN ROVER • Explore safely, control smoothly 🐚</footer>
-</div>
-<script>
-'use strict';
-// Nordic UART Service: RX is written by the browser; TX is notifications from the micro:bit.
-const UART_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-const UART_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
-const UART_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-let device = null, server = null, txCharacteristic = null, rxCharacteristic = null;
-let encoder = new TextEncoder();
-let busy = false;
-let sendQueue = Promise.resolve();
-let speedTimer = null;
+  <!-- Initial Login Page -->
+  <section id="loginScreen" class="login-screen" aria-label="Halaman Login IDN Book Tracker">
+    <div class="login-backdrop-shape login-shape-1" aria-hidden="true"></div>
+    <div class="login-backdrop-shape login-shape-2" aria-hidden="true"></div>
 
-const $ = id => document.getElementById(id);
-function setStatus(connected, message) {
-  $('dot').classList.toggle('on', connected);
-  $('statusText').textContent = message;
-  $('connectBtn').disabled = connected || busy;
-  $('disconnectBtn').disabled = !connected;
-  $('deviceName').textContent = connected && device ? (device.name || 'Micro:bit') : 'Robot belum tersambung';
-}
-function log(message) { $('log').textContent = 'Status: ' + message; }
-function send(command) {
-  if (!rxCharacteristic || !device?.gatt?.connected) {
-    log('Belum terhubung. Hubungkan Micro:bit terlebih dahulu.');
-    return Promise.resolve();
-  }
-  // Serialisasi semua operasi GATT agar tidak saling bertabrakan.
-  sendQueue = sendQueue.catch(() => {}).then(async () => {
-    if (!rxCharacteristic || !device?.gatt?.connected) return;
-    try {
-      const data = encoder.encode(String(command) + '\n');
-      if (typeof rxCharacteristic.writeValueWithoutResponse === 'function') {
-        await rxCharacteristic.writeValueWithoutResponse(data);
-      } else if (typeof rxCharacteristic.writeValueWithResponse === 'function') {
-        await rxCharacteristic.writeValueWithResponse(data);
-      } else {
-        await rxCharacteristic.writeValue(data);
-      }
-      log('Perintah terkirim: ' + command);
-    } catch (err) {
-      log('Gagal mengirim: ' + err.message);
-    }
-  });
-  return sendQueue;
-}
-async function connect() {
-  if (!('bluetooth' in navigator)) {
-    log('Web Bluetooth tidak tersedia. Buka website ini di Chrome/Edge pada HTTPS atau localhost.');
-    return;
-  }
-  if (busy) return;
-  busy = true; $('connectBtn').disabled = true; $('statusText').textContent = 'Mencari perangkat...';
-  try {
-    // acceptAllDevices helps when UART UUID is not included in the advertisement.
-    device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: [UART_SERVICE]
-    });
-    device.addEventListener('gattserverdisconnected', onDisconnected);
-    $('statusText').textContent = 'Menghubungkan...';
-    server = await device.gatt.connect();
-    const service = await server.getPrimaryService(UART_SERVICE);
-    rxCharacteristic = await service.getCharacteristic(UART_RX);
-    try {
-      txCharacteristic = await service.getCharacteristic(UART_TX);
-      if (txCharacteristic.properties.notify) {
-        await txCharacteristic.startNotifications();
-        txCharacteristic.addEventListener('characteristicvaluechanged', event => {
-          const value = new TextDecoder().decode(event.target.value);
-          log('Balasan Micro:bit: ' + value.trim());
-        });
-      }
-    } catch (_) { txCharacteristic = null; }
-    setStatus(true, 'Terhubung');
-    log('Terhubung ke ' + (device.name || 'Micro:bit') + '. Robot siap dikendalikan.');
-    await send($('speed').value);
-  } catch (err) {
-    rxCharacteristic = null; txCharacteristic = null;
-    setStatus(false, 'Belum terhubung');
-    if (err.name === 'NotFoundError') log('Perangkat tidak dipilih. Coba tekan Connect lagi.');
-    else if (err.name === 'SecurityError') log('Izin Bluetooth ditolak atau halaman bukan HTTPS/localhost.');
-    else log('Koneksi gagal: ' + err.message);
-  } finally {
-    busy = false;
-    $('connectBtn').disabled = !!(device?.gatt?.connected);
-  }
-}
-function onDisconnected() {
-  rxCharacteristic = null; txCharacteristic = null; server = null;
-  setStatus(false, 'Terputus');
-  log('Koneksi terputus. Hubungkan ulang untuk melanjutkan.');
-}
-function disconnect() {
-  if (device?.gatt?.connected) device.gatt.disconnect();
-  onDisconnected();
-}
-$('connectBtn').addEventListener('click', connect);
-$('disconnectBtn').addEventListener('click', disconnect);
-$('speed').addEventListener('input', event => {
-  const value = event.target.value;
-  $('speedValue').textContent = value;
-  clearTimeout(speedTimer);
-  speedTimer = setTimeout(() => send(value), 150);
-});
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-mark login-brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="M8 7h8" />
+            <path d="M8 11h6" />
+          </svg>
+        </div>
+        <div class="brand-eyebrow">IDN Boarding School Akhwat • Tahun Ajaran 2026/2027</div>
+        <h1>IDN BOOK AKHWAT 26/27</h1>
+        <p class="login-subtitle">Silakan login terlebih dahulu untuk mengakses dashboard monitoring progres penulisan buku santriwati SMP (7A–9B) &amp; SMK (10 RPL–11 DKV).</p>
+      </div>
 
-// Direction buttons send once on press and send STOP when released for safer control.
-document.querySelectorAll('[data-command]').forEach(button => {
-  const command = button.dataset.command;
-  if (['up','down','left','right'].includes(command)) {
-    let isPressed = false;
-    const press = event => {
-      event.preventDefault();
-      if (isPressed) return;
-      isPressed = true;
-      button.classList.add('pressed');
-      button.setPointerCapture?.(event.pointerId);
-      send(command);
-    };
-    const release = event => {
-      event.preventDefault();
-      if (!isPressed) return;
-      isPressed = false;
-      button.classList.remove('pressed');
-      send('stop');
-    };
-    button.addEventListener('pointerdown', press);
-    button.addEventListener('pointerup', release);
-    button.addEventListener('pointercancel', release);
-    button.addEventListener('lostpointercapture', () => button.classList.remove('pressed'));
-    button.addEventListener('contextmenu', e => e.preventDefault());
-  } else {
-    button.addEventListener('click', () => send(command));
-  }
-});
-window.addEventListener('blur', () => send('stop'));
-document.addEventListener('visibilitychange', () => { if (document.hidden) send('stop'); });
-setStatus(false, 'Belum terhubung');
-</script>
+      <form id="loginForm" class="login-form" novalidate>
+        <div id="loginError" class="login-error hidden" role="alert"></div>
+
+        <div class="login-field">
+          <label class="input-label" for="loginUsername">Username</label>
+          <input id="loginUsername" class="text-input" type="text" placeholder="Masukkan username (admin / guru)" autocomplete="username" required />
+        </div>
+
+        <div class="login-field">
+          <label class="input-label" for="loginPassword">Password</label>
+          <div class="password-input-wrap">
+            <input id="loginPassword" class="text-input" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+            <button id="togglePasswordBtn" class="password-toggle" type="button" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / sembunyikan password">
+              <svg id="eyeIconShow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeIconHide" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="login-remember">
+          <input id="rememberMeCheckbox" type="checkbox" checked />
+          <span>Ingat sesi login di browser ini</span>
+        </label>
+
+        <button id="btnLoginSubmit" class="btn btn-primary login-submit-btn" type="submit">
+          <span>Masuk ke Dashboard</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="login-footer-note">
+        <span><strong>Admin:</strong> akses penuh + edit keterangan akhir</span>
+        <span><strong>Guru / Pembimbing:</strong> akses lihat, filter &amp; cetak laporan</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M8 7h8" />
+              <path d="M8 11h6" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-eyebrow">Google Sheets Tracker • IDN Boarding School Akhwat</div>
+            <h1 id="spreadsheetTitle">IDN BOOK AKHWAT 26/27</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="syncStatusBadge" class="sync-badge sync-snapshot" title="Status sumber data">
+            <span class="sync-dot"></span>
+            <span id="syncStatusText">Snapshot Terkini</span>
+          </div>
+
+          <button id="btnSyncLive" class="btn btn-primary" type="button" title="Ambil data terbaru langsung dari Google Sheets">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>Sinkronkan Live</span>
+          </button>
+
+          <button id="btnOpenConfig" class="btn btn-ghost" type="button" title="Pengaturan sumber Google Sheets / Impor CSV & JSON">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Sumber / Impor</span>
+          </button>
+
+          <button id="btnThemeToggle" class="btn btn-ghost btn-icon-only" type="button" title="Ubah tema terang / gelap" aria-label="Ubah tema terang atau gelap">
+            <svg id="themeIconSun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg id="themeIconMoon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <a id="openSheetLink" class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1fqddWeqD6q27Ik6Wsb4lYVGoXoYJrLttiNHDPdSSagc/edit?gid=1388059158#gid=1388059158" target="_blank" rel="noopener noreferrer">
+            <span>Buka Google Sheets</span>
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+
+          <div id="userRoleBadge" class="user-role-badge" title="Akun yang sedang aktif">
+            <span id="userRoleText">Admin</span>
+          </div>
+
+          <button id="btnLogout" class="btn btn-ghost btn-sm logout-btn" type="button" title="Keluar dan kembali ke halaman login">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sheet Tabs -->
+      <nav class="tabs-bar" aria-label="Pilih Tab Spreadsheet">
+        <div id="sheetTabs" class="tabs-scroll"></div>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Live sync notice banner -->
+      <div id="noticeBanner" class="notice-banner hidden" role="status"></div>
+
+      <!-- Class / Tracker View -->
+      <section id="trackerView">
+        <!-- Summary KPI Cards -->
+        <section class="summary-section" aria-label="Ringkasan Data Spreadsheet">
+          <div class="section-header">
+            <div>
+              <h2 id="summaryHeading">Ringkasan Kelas 11 RPL</h2>
+              <p id="summarySubheading" class="muted">Target Semester 1: 50 halaman • Tahun Ajaran 2026/2027</p>
+            </div>
+            <div class="summary-meta-pill" id="filterScopePill">Menampilkan seluruh data kelas</div>
+          </div>
+
+          <div id="classScheduleBanner" class="schedule-banner hidden" role="note"></div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <!-- Visual Breakdown Row -->
+          <div class="insights-grid">
+            <div class="insight-card insight-card-dist">
+              <div class="insight-header">
+                <h3>Distribusi Capaian Semester 1</h3>
+                <span id="distBadge" class="badge badge-neutral">0 santriwati</span>
+              </div>
+              <div class="stacked-bar" id="stackedProgressBar" aria-label="Distribusi capaian halaman"></div>
+              <div class="legend-list" id="progressLegend"></div>
+              <div class="dist-details" id="distDetails"></div>
+            </div>
+
+            <div class="insight-card">
+              <div class="insight-header">
+                <h3>Ringkasan per Tema Buku</h3>
+                <span class="muted small">Klik tema untuk memfilter</span>
+              </div>
+              <div class="theme-chips" id="themeSummaryChips"></div>
+            </div>
+
+            <div class="insight-card">
+              <div class="insight-header">
+                <h3>Rata-Rata Progres Bulanan</h3>
+                <span class="muted small" id="monthlyScopeLabel">Semester 1</span>
+              </div>
+              <div class="monthly-bars" id="monthlySummaryBars"></div>
+            </div>
+          </div>
+
+          <!-- Class Comparison Summary (only visible on "Semua Kelas") -->
+          <div id="classComparisonCard" class="insight-card class-comparison-card hidden">
+            <div class="insight-header">
+              <div>
+                <h3>Ringkasan Perbandingan Antar Kelas (SMP 7A–9B &amp; SMK 10 RPL–11 DKV)</h3>
+                <p class="muted small" style="margin:2px 0 0;">Klik nama kelas untuk membuka tab kelas • 11 DKV dimulai pada Semester 2 (SKL Semester 2)</p>
+              </div>
+            </div>
+            <div class="table-responsive comparison-scroll">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Kelas &amp; Jenjang</th>
+                    <th>Jumlah Santriwati</th>
+                    <th>Target Sem 1</th>
+                    <th>Capai Target</th>
+                    <th>Dalam Progres</th>
+                    <th>0 Hal (Warning)</th>
+                    <th>Rata-Rata Hal</th>
+                    <th>Link &amp; Judul</th>
+                    <th>Keterangan Program</th>
+                  </tr>
+                </thead>
+                <tbody id="classComparisonBody"></tbody>
+                <tfoot id="classComparisonFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search & Filter Toolbar -->
+        <section class="toolbar-card" aria-label="Pencarian dan Filter">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="searchInput" type="search" placeholder="Cari nama santriwati, judul buku, atau tema... (tekan /)" autocomplete="off" />
+              <button id="clearSearchBtn" class="clear-input hidden" type="button" aria-label="Hapus pencarian">&times;</button>
+            </div>
+
+            <div class="filters-group">
+              <label class="filter-field hidden" id="filterClassField">
+                <span>Kelas</span>
+                <select id="filterClass">
+                  <option value="__all__">Semua Kelas</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Tema</span>
+                <select id="filterTheme">
+                  <option value="__all__">Semua Tema</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Progres Sem 1</span>
+                <select id="filterProgress">
+                  <option value="__all__">Semua Status</option>
+                  <option value="target_met">Mencapai Target (&ge; Target)</option>
+                  <option value="in_progress">Dalam Progres (1 – &lt; Target)</option>
+                  <option value="not_started">Belum Ada Halaman (0)</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Kelengkapan</span>
+                <select id="filterCompleteness">
+                  <option value="__all__">Semua Data</option>
+                  <option value="has_link">Sudah Ada Link Buku</option>
+                  <option value="no_link">Belum Ada Link Buku</option>
+                  <option value="has_title">Sudah Ada Judul Buku</option>
+                  <option value="no_title">Belum Ada Judul Buku</option>
+                  <option value="has_cover">Sudah Ada Link Cover</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Periode Kolom</span>
+                <select id="periodSelect">
+                  <option value="sem1">Semester 1</option>
+                  <option value="sem2">Semester 2 (Jan–Apr)</option>
+                  <option value="all">Semua Bulan</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>Urutkan</span>
+                <select id="sortSelect">
+                  <option value="no_asc">No. Urut (1 &rarr; N)</option>
+                  <option value="name_asc">Nama (A &rarr; Z)</option>
+                  <option value="pages_desc">Halaman Terbanyak</option>
+                  <option value="pages_asc">Halaman Tersedikit</option>
+                  <option value="pct_desc">Persentase Tertinggi</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="toolbar-footer">
+            <div class="result-counter" id="resultCounter">Menampilkan 0 dari 0 data</div>
+            <div class="toolbar-buttons">
+              <button id="btnResetFilters" class="btn btn-sm btn-ghost hidden" type="button">Reset Filter</button>
+              <button id="btnPrintReport" class="btn btn-sm btn-outline" type="button" title="Cetak atau simpan sebagai PDF">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9" />
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <rect width="12" height="8" x="6" y="14" />
+                </svg>
+                <span>Cetak / PDF</span>
+              </button>
+              <button id="btnExportJson" class="btn btn-sm btn-outline" type="button">
+                <span>Unduh JSON</span>
+              </button>
+              <button id="btnExportCsv" class="btn btn-sm btn-outline" type="button">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Unduh CSV</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-card" aria-label="Tabel Data Santriwati">
+          <div class="table-responsive">
+            <table class="data-table" id="dataTable">
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">🔍</div>
+            <h3>Tidak ada data yang cocok</h3>
+            <p>Coba ubah kata kunci pencarian atau reset filter yang aktif.</p>
+            <button id="btnEmptyReset" class="btn btn-primary btn-sm" type="button">Reset Semua Filter</button>
+          </div>
+        </section>
+
+        <!-- Admin Editable Notes Section (Bottom) -->
+        <section id="adminNotesSection" class="admin-notes-card" aria-label="Keterangan dan Catatan Admin">
+          <div class="admin-notes-header">
+            <div>
+              <h3>Keterangan &amp; Catatan Admin</h3>
+              <p id="adminNotesMeta" class="muted small">Catatan resmi monitoring penulisan IDN Book</p>
+            </div>
+            <div class="admin-notes-actions">
+              <span id="adminNotesLockBadge" class="badge badge-neutral hidden">Mode Baca (Khusus Admin)</span>
+              <button id="btnEditAdminNotes" class="btn btn-sm btn-outline hidden" type="button">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                <span>Edit Keterangan</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="adminNotesDisplay" class="admin-notes-display"></div>
+
+          <div id="adminNotesEditor" class="admin-notes-editor hidden">
+            <textarea id="adminNotesTextarea" class="admin-notes-textarea" rows="5" placeholder="Tulis keterangan atau catatan penting untuk guru, wali kelas, dan santriwati..."></textarea>
+            <div class="admin-notes-editor-footer">
+              <button id="btnResetAdminNotes" class="btn btn-sm btn-ghost" type="button">Reset Default</button>
+              <div class="admin-notes-editor-right">
+                <button id="btnCancelAdminNotes" class="btn btn-sm btn-outline" type="button">Batal</button>
+                <button id="btnSaveAdminNotes" class="btn btn-sm btn-primary" type="button">Simpan Keterangan</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Ketentuan Buku View -->
+      <section id="rulesView" class="hidden" aria-label="Ketentuan Penulisan Buku">
+        <div class="section-header">
+          <div>
+            <h2>Ketentuan &amp; Standar Penulisan Buku</h2>
+            <p class="muted">Diambil langsung dari tab <strong>Ketentuan Buku</strong> di spreadsheet</p>
+          </div>
+        </div>
+        <div id="rulesGrid" class="rules-grid"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Sumber: <a href="https://docs.google.com/spreadsheets/d/1fqddWeqD6q27Ik6Wsb4lYVGoXoYJrLttiNHDPdSSagc/edit?gid=1388059158#gid=1388059158" target="_blank" rel="noopener noreferrer">Google Sheets IDN BOOK AKHWAT 26/27</a></span>
+      <span id="footerTimestamp">Data dimuat</span>
+    </footer>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span id="detailClassBadge" class="badge badge-primary">11 RPL</span>
+          <h2 id="detailModalTitle">Detail Progres Santriwati</h2>
+        </div>
+        <button class="modal-close" id="closeDetailModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Source / Live Sync Config & Import Modal -->
+  <div id="configModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="configModalTitle">Sumber Data Google Sheets</h2>
+          <p class="muted small">Sinkronisasi langsung dari Google Sheets, Apps Script Bridge, atau impor file</p>
+        </div>
+        <button class="modal-close" id="closeConfigModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="config-block">
+          <label class="input-label" for="sheetUrlInput">URL atau ID Google Sheets</label>
+          <input id="sheetUrlInput" class="text-input" type="text" value="https://docs.google.com/spreadsheets/d/1fqddWeqD6q27Ik6Wsb4lYVGoXoYJrLttiNHDPdSSagc/edit?gid=1388059158#gid=1388059158" />
+          <p class="help-text">Berjalan otomatis bila spreadsheet dibagikan sebagai <em>"Siapa saja yang memiliki link dapat melihat"</em> (Anyone with the link can view).</p>
+        </div>
+
+        <div class="config-block">
+          <label class="input-label" for="appsScriptInput">URL Apps Script Bridge (Opsional untuk Sheet Privat)</label>
+          <input id="appsScriptInput" class="text-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <p class="help-text">Jika spreadsheet bersifat privat, Anda bisa memasang skrip di <code>scripts/apps-script-bridge.gs</code> pada Google Sheets untuk membaca seluruh tab secara live.</p>
+          <div class="config-actions">
+            <button id="btnApplyLiveSync" class="btn btn-primary btn-sm" type="button">Sinkronkan Sekarang</button>
+            <button id="btnRestoreSnapshot" class="btn btn-ghost btn-sm" type="button">Gunakan Snapshot Bawaan</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="config-block">
+          <label class="input-label" for="csvFileInput">Atau Impor File CSV / JSON</label>
+          <p class="help-text">Unggah file CSV dari Google Sheets (<em>File &rarr; Download &rarr; CSV</em>) untuk memperbarui tab aktif, atau file JSON hasil ekspor aplikasi.</p>
+          <input id="csvFileInput" class="file-input" type="file" accept=".csv,.json,text/csv,application/json" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/sheets-data.js"></script>
+  <script src="src/js/parser.js"></script>
+  <script src="src/js/sheets-sync.js"></script>
+  <script src="src/js/auth.js"></script>
+  <script src="src/js/app.js"></script>
 </body>
 </html>
